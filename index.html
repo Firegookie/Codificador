@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Codificador Hacker</title>
+
+<style>
+body {
+  margin:0;
+  height:100vh;
+  overflow:hidden;
+  font-family:Arial, sans-serif;
+  background:black;
+  color:#00ff66;
+}
+
+/* FUNDO HACKER */
+canvas {
+  position:fixed;
+  top:0;
+  left:0;
+  z-index:-1;
+}
+
+/* APP */
+#app {
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  background:rgba(0,0,0,0.85);
+  border:2px solid #00ff66;
+  padding:40px;
+  border-radius:20px;
+  width:420px;
+  text-align:center;
+  box-shadow:0 0 30px #00ff66;
+}
+
+h2 {
+  font-size:32px;
+  margin-bottom:25px;
+}
+
+input {
+  width:100%;
+  padding:15px;
+  font-size:20px;
+  border-radius:10px;
+  border:2px solid #00ff66;
+  background:black;
+  color:#00ff66;
+  text-align:center;
+}
+
+button {
+  margin:10px 5px;
+  padding:15px 22px;
+  font-size:18px;
+  border-radius:12px;
+  border:2px solid #00ff66;
+  background:black;
+  color:#00ff66;
+  cursor:pointer;
+}
+
+button:hover {
+  background:#00ff66;
+  color:black;
+}
+
+#out {
+  margin-top:25px;
+  padding:15px;
+  font-size:20px;
+  border-radius:12px;
+  border:2px solid #00ff66;
+  background:black;
+  min-height:60px;
+  word-break:break-all;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="matrix"></canvas>
+
+<div id="app">
+  <h2>Codificador Hacker ☠️</h2>
+
+  <input id="txt" placeholder="Digite algo">
+
+  <div>
+    <button onclick="codar()">Codar</button>
+    <button onclick="decodar()">Decodar</button>
+    <button onclick="copiar()">Copiar</button>
+  </div>
+
+  <div id="out"></div>
+</div>
+
+<script>
+// ===== MATRIX =====
+const canvas = document.getElementById("matrix");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+const letras = "01ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const tamanho = 18;
+const colunas = canvas.width / tamanho;
+const gotas = Array(Math.floor(colunas)).fill(1);
+
+function matrix(){
+  ctx.fillStyle = "rgba(0,0,0,0.08)";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  ctx.fillStyle = "#00ff66";
+  ctx.font = tamanho + "px monospace";
+
+  for(let i=0;i<gotas.length;i++){
+    const texto = letras.charAt(Math.floor(Math.random()*letras.length));
+    ctx.fillText(texto, i*tamanho, gotas[i]*tamanho);
+
+    if(gotas[i]*tamanho > canvas.height && Math.random() > 0.975){
+      gotas[i] = 0;
+    }
+    gotas[i]++;
+  }
+}
+setInterval(matrix,50);
+
+// ===== CÓDIGO =====
+const mapa = {
+A:"A1",B:"A2",C:"A3",D:"A4",E:"A5",F:"A6",G:"A7",H:"A8",I:"A9",
+J:"B1",K:"B2",L:"B3",M:"B4",N:"B5",O:"B6",P:"B7",Q:"B8",R:"B9",
+S:"C1",T:"C2",U:"C3",V:"C4",W:"C5",X:"C6",Y:"C7",Z:"C8"
+};
+
+const reverso = Object.fromEntries(
+  Object.entries(mapa).map(e => e.reverse())
+);
+
+function codar(){
+  let t = txt.value.toUpperCase();
+  let r = "";
+
+  for(let c of t){
+    if(c===" ") r += "- ";
+    else if(c>="0" && c<="9") r += "(" + c + ") ";
+    else if(mapa[c]) r += mapa[c] + " ";
+  }
+  out.innerText = r.trim();
+}
+
+function decodar(){
+  let t = txt.value.toUpperCase().split(" ");
+  let r = "";
+
+  for(let p of t){
+    if(p === "-") r += " ";
+    else if(p.startsWith("(")) r += p.replace(/[()]/g,"");
+    else if(reverso[p]) r += reverso[p];
+  }
+  out.innerText = r;
+}
+
+function copiar(){
+  navigator.clipboard.writeText(out.innerText);
+}
+</script>
+
+</body>
+</html>
